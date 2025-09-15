@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}创建个人仓库 - Joint Teapot Online{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">
+                    <i class="bi bi-plus-circle text-primary"></i>
+                    创建个人仓库
+                </h1>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-gear"></i> 配置参数
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.suffix.label }}</label>
+                            {{ form.suffix(class="form-control", placeholder="例如: -hw1, -lab2") }}
+                            <div class="form-text">仓库名后缀，将添加到学生用户名后面</div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">{{ form.template.label }}</label>
+                            {{ form.template(class="form-control", placeholder="例如: homework-template") }}
+                            <div class="form-text">模板仓库名称，留空则创建空仓库</div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h6><i class="bi bi-info-circle"></i> 注意事项</h6>
+                            <ul class="mb-0">
+                                <li>将为每个Canvas学生创建一个个人仓库</li>
+                                <li>仓库命名规则：学生用户名 + 后缀</li>
+                                <li>如果指定模板，新仓库将从模板复制</li>
+                                <li>确保有足够的Gitea权限执行此操作</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('repositories') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> 返回
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> 创建仓库
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

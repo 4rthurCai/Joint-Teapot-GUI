@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}创建Issue - Joint Teapot Online{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">
+                    <i class="bi bi-plus-circle text-primary"></i>
+                    创建Issue
+                </h1>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-gear"></i> Issue参数
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.title.label }}</label>
+                            {{ form.title(class="form-control", placeholder="例如: Homework 1 Feedback") }}
+                            <div class="form-text">Issue标题</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.repo_names.label }}</label>
+                            {{ form.repo_names(class="form-control", rows="5", placeholder="repo-1\nrepo-2\nrepo-3") }}
+                            <div class="form-text">目标仓库名称，每行一个。如果启用正则表达式，可以使用模式匹配</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.body.label }}</label>
+                            {{ form.body(class="form-control", rows="8", placeholder="支持Markdown格式\n\n## 反馈内容\n\n- 项目1: 很好\n- 项目2: 需要改进") }}
+                            <div class="form-text">Issue内容，支持Markdown格式</div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.milestone.label }}</label>
+                                {{ form.milestone(class="form-control", placeholder="例如: Homework 1") }}
+                                <div class="form-text">里程碑名称（可选）</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.labels.label }}</label>
+                                {{ form.labels(class="form-control", placeholder="例如: feedback, homework") }}
+                                <div class="form-text">标签，多个用逗号分隔（可选）</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                {{ form.use_regex(class="form-check-input") }}
+                                <label class="form-check-label" for="{{ form.use_regex.id }}">
+                                    {{ form.use_regex.label.text }}
+                                </label>
+                                <div class="form-text">启用后可以使用正则表达式匹配仓库名</div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <h6><i class="bi bi-exclamation-triangle"></i> 注意事项</h6>
+                            <ul class="mb-0">
+                                <li>请确保Issue标题具有唯一性，避免重复创建</li>
+                                <li>Issue内容支持Markdown格式，可以包含链接、图片等</li>
+                                <li>使用正则表达式时请谨慎，避免匹配到意外的仓库</li>
+                                <li>创建后的Issue将在所有匹配的仓库中出现</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('issues') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> 返回
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> 创建Issue
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Markdown预览区域 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-eye"></i> Markdown预览
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="markdownPreview" class="border p-3 bg-light">
+                        <em class="text-muted">在上方输入Issue内容，这里会显示Markdown预览...</em>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// 简单的Markdown预览功能
+document.addEventListener('DOMContentLoaded', function() {
+    const bodyTextarea = document.querySelector('textarea[name="body"]');
+    const previewDiv = document.getElementById('markdownPreview');
+    
+    if (bodyTextarea && previewDiv) {
+        bodyTextarea.addEventListener('input', function() {
+            const text = this.value;
+            if (text.trim()) {
+                // 简单的Markdown转换（实际项目中建议使用专门的Markdown库）
+                let html = text
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/^## (.*$)/gm, '<h4>$1</h4>')
+                    .replace(/^# (.*$)/gm, '<h3>$1</h3>')
+                    .replace(/^\- (.*$)/gm, '<li>$1</li>')
+                    .replace(/\n/g, '<br>');
+                
+                // 简单处理列表
+                html = html.replace(/(<li>.*?<\/li>)/gs, '<ul>$1</ul>');
+                
+                previewDiv.innerHTML = html;
+            } else {
+                previewDiv.innerHTML = '<em class="text-muted">在上方输入Issue内容，这里会显示Markdown预览...</em>';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

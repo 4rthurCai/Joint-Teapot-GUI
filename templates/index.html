@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - Joint Teapot Online{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">
+                    <i class="bi bi-cup-hot text-primary"></i>
+                    欢迎使用 Joint Teapot Online
+                </h1>
+            </div>
+
+            {% if not configured %}
+            <div class="alert alert-warning" role="alert">
+                <h4 class="alert-heading"><i class="bi bi-exclamation-triangle"></i> 系统未配置</h4>
+                <p>请先配置系统参数才能使用所有功能。</p>
+                <hr>
+                <a class="btn btn-warning" href="{{ url_for('config') }}">
+                    <i class="bi bi-gear"></i> 立即配置
+                </a>
+            </div>
+            {% endif %}
+
+            <div class="row">
+                <!-- 功能卡片 -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-people"></i> 学生管理
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">管理Canvas课程中的学生信息，导出学生列表。</p>
+                            <a href="{{ url_for('students') }}" class="btn btn-primary">
+                                <i class="bi bi-arrow-right"></i> 进入
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-git"></i> 仓库管理
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">批量创建个人仓库，管理团队和组织仓库。</p>
+                            <a href="{{ url_for('repositories') }}" class="btn btn-primary">
+                                <i class="bi bi-arrow-right"></i> 进入
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-exclamation-circle"></i> Issue管理
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">批量创建和管理Git仓库的Issues。</p>
+                            <a href="{{ url_for('issues') }}" class="btn btn-primary">
+                                <i class="bi bi-arrow-right"></i> 进入
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-search"></i> 代码分析
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">使用MOSS进行代码相似度分析。</p>
+                            <a href="{{ url_for('moss_analysis') }}" class="btn btn-primary">
+                                <i class="bi bi-arrow-right"></i> 进入
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-download"></i> 批量操作
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">批量克隆仓库到本地。</p>
+                            <button class="btn btn-primary" onclick="cloneRepos()">
+                                <i class="bi bi-download"></i> 克隆所有仓库
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-gear"></i> 系统配置
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">配置Canvas、Gitea、Mattermost等系统参数。</p>
+                            <a href="{{ url_for('config') }}" class="btn btn-primary">
+                                <i class="bi bi-gear"></i> 配置
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 系统信息 -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-info-circle"></i> 系统信息
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>关于Joint Teapot</h6>
+                                    <p class="text-muted">
+                                        Joint Teapot是为JI的TA设计的便捷工具，用于处理Gitea、Canvas、JOJ和Mattermost的工作。
+                                        此Web版本提供了图形化界面，使操作更加便捷。
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>支持的功能</h6>
+                                    <ul class="text-muted">
+                                        <li>批量创建个人和团队仓库</li>
+                                        <li>学生信息管理和导出</li>
+                                        <li>批量创建和管理Issues</li>
+                                        <li>MOSS代码相似度分析</li>
+                                        <li>仓库批量操作</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function cloneRepos() {
+    if (!confirm('确定要克隆所有仓库吗？这可能需要较长时间。')) {
+        return;
+    }
+    
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> 克隆中...';
+    
+    fetch('/clone-repos', {
+        method: 'GET'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('错误: ' + data.error);
+        } else {
+            alert('仓库克隆已开始，请查看日志了解进度。');
+        }
+    })
+    .catch(error => {
+        alert('请求失败: ' + error);
+    })
+    .finally(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-download"></i> 克隆所有仓库';
+    });
+}
+</script>
+{% endblock %}

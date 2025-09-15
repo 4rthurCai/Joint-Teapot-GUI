@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Issue管理 - Joint Teapot Online{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">
+                    <i class="bi bi-exclamation-circle text-primary"></i>
+                    Issue管理
+                </h1>
+                <div>
+                    <a href="{{ url_for('create_issue') }}" class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i> 创建Issue
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-list"></i> 批量操作
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-plus-circle display-4 text-success mb-3"></i>
+                                    <h5>创建Issue</h5>
+                                    <p class="text-muted">为多个仓库批量创建Issue</p>
+                                    <a href="{{ url_for('create_issue') }}" class="btn btn-success">
+                                        <i class="bi bi-plus-circle"></i> 开始创建
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-search display-4 text-info mb-3"></i>
+                                    <h5>检查Issue</h5>
+                                    <p class="text-muted">检查Issue是否存在于指定仓库</p>
+                                    <button class="btn btn-info" onclick="checkIssues()">
+                                        <i class="bi bi-search"></i> 检查Issue
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Issue统计 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-bar-chart"></i> Issue统计
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="card border-primary">
+                                <div class="card-body">
+                                    <h4 class="text-primary" id="totalIssues">-</h4>
+                                    <p class="card-text text-muted">总Issue数</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-success">
+                                <div class="card-body">
+                                    <h4 class="text-success" id="openIssues">-</h4>
+                                    <p class="card-text text-muted">开放Issue</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-warning">
+                                <div class="card-body">
+                                    <h4 class="text-warning" id="closedIssues">-</h4>
+                                    <p class="card-text text-muted">已关闭Issue</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-info">
+                                <div class="card-body">
+                                    <h4 class="text-info" id="recentIssues">-</h4>
+                                    <p class="card-text text-muted">近7天创建</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 使用说明 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-question-circle"></i> 使用说明
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>创建Issue</h6>
+                            <ul class="text-muted">
+                                <li>支持为多个仓库批量创建相同的Issue</li>
+                                <li>可以使用正则表达式匹配仓库名</li>
+                                <li>支持设置里程碑和标签</li>
+                                <li>支持Markdown格式的Issue描述</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>检查Issue</h6>
+                            <ul class="text-muted">
+                                <li>根据Issue标题检查是否已存在</li>
+                                <li>避免重复创建相同的Issue</li>
+                                <li>支持批量检查多个仓库</li>
+                                <li>提供详细的检查报告</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function checkIssues() {
+    const title = prompt('请输入要检查的Issue标题：');
+    if (!title) return;
+    
+    // 这里可以实现Issue检查功能
+    alert('Issue检查功能正在开发中...');
+}
+
+// 加载统计数据
+function loadIssueStats() {
+    // 这里应该从后端API获取真实数据
+    document.getElementById('totalIssues').textContent = '0';
+    document.getElementById('openIssues').textContent = '0';
+    document.getElementById('closedIssues').textContent = '0';
+    document.getElementById('recentIssues').textContent = '0';
+}
+
+document.addEventListener('DOMContentLoaded', loadIssueStats);
+</script>
+{% endblock %}

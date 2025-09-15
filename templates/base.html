@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Joint Teapot Online{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        .navbar-brand {
+            font-weight: bold;
+            color: #007bff !important;
+        }
+        .card-header {
+            background-color: #007bff;
+            color: white;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-online {
+            background-color: #28a745;
+        }
+        .status-offline {
+            background-color: #dc3545;
+        }
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 10px;
+            }
+            .sidebar {
+                position: absolute;
+                z-index: 1000;
+                width: 100%;
+                min-height: auto;
+                display: none;
+            }
+            .sidebar.show {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <nav class="sidebar position-fixed top-0 start-0 h-100 d-flex flex-column p-0" style="width: 250px;">
+        <div class="p-3 border-bottom">
+            <h5 class="mb-0">
+                <i class="bi bi-cup-hot"></i>
+                Joint Teapot Online
+            </h5>
+        </div>
+        <ul class="nav nav-pills flex-column p-3">
+            <li class="nav-item mb-2">
+                <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+                    <i class="bi bi-house me-2"></i>首页
+                </a>
+            </li>
+            <li class="nav-item mb-2">
+                <a class="nav-link {% if request.endpoint == 'config' %}active{% endif %}" href="{{ url_for('config') }}">
+                    <i class="bi bi-gear me-2"></i>配置
+                </a>
+            </li>
+            <li class="nav-item mb-2">
+                <a class="nav-link {% if request.endpoint == 'students' %}active{% endif %}" href="{{ url_for('students') }}">
+                    <i class="bi bi-people me-2"></i>学生管理
+                </a>
+            </li>
+            <li class="nav-item mb-2">
+                <a class="nav-link {% if request.endpoint == 'repositories' %}active{% endif %}" href="{{ url_for('repositories') }}">
+                    <i class="bi bi-git me-2"></i>仓库管理
+                </a>
+            </li>
+            <li class="nav-item mb-2">
+                <a class="nav-link {% if request.endpoint == 'issues' %}active{% endif %}" href="{{ url_for('issues') }}">
+                    <i class="bi bi-exclamation-circle me-2"></i>Issue管理
+                </a>
+            </li>
+            <li class="nav-item mb-2">
+                <a class="nav-link {% if request.endpoint == 'moss_analysis' %}active{% endif %}" href="{{ url_for('moss_analysis') }}">
+                    <i class="bi bi-search me-2"></i>MOSS分析
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- 主内容区域 -->
+    <div class="main-content">
+        <!-- 顶部导航栏 -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+            <div class="container-fluid">
+                <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarCollapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <span class="navbar-text ms-auto">
+                    <span class="status-indicator {% if configured %}status-online{% else %}status-offline{% endif %}"></span>
+                    系统状态: {% if configured %}已配置{% else %}未配置{% endif %}
+                </span>
+            </div>
+        </nav>
+
+        <!-- Flash消息 -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alert-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{% if category == 'error' %}danger{% elif category == 'warning' %}warning{% elif category == 'success' %}success{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- 页面内容 -->
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- 状态检查JavaScript -->
+    <script>
+        // 定期检查系统状态
+        function checkStatus() {
+            fetch('/api/status')
+                .then(response => response.json())
+                .then(data => {
+                    const indicator = document.querySelector('.status-indicator');
+                    const text = indicator.nextSibling;
+                    if (data.configured) {
+                        indicator.className = 'status-indicator status-online';
+                        text.textContent = '系统状态: 已配置';
+                    } else {
+                        indicator.className = 'status-indicator status-offline';
+                        text.textContent = '系统状态: 未配置';
+                    }
+                })
+                .catch(error => console.error('Error checking status:', error));
+        }
+        
+        // 每30秒检查一次状态
+        setInterval(checkStatus, 30000);
+        
+        // 页面加载时检查一次
+        document.addEventListener('DOMContentLoaded', checkStatus);
+    </script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

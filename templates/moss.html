@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}MOSS分析 - Joint Teapot Online{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">
+                    <i class="bi bi-search text-primary"></i>
+                    MOSS代码相似度分析
+                </h1>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-sliders"></i> 分析参数
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.language.label }}</label>
+                                {{ form.language(class="form-control") }}
+                                <div class="form-text">选择要分析的编程语言</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.wildcards.label }}</label>
+                                {{ form.wildcards(class="form-control") }}
+                                <div class="form-text">文件匹配模式，多个用逗号分隔</div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <h6><i class="bi bi-exclamation-triangle"></i> 重要提醒</h6>
+                            <ul class="mb-0">
+                                <li>MOSS分析将处理所有已克隆的仓库</li>
+                                <li>请确保已先克隆所有需要分析的仓库</li>
+                                <li>分析过程可能需要较长时间，请耐心等待</li>
+                                <li>分析结果将生成一个在线报告链接</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> 返回
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search"></i> 开始分析
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% if report_url %}
+            <div class="card mt-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-check-circle"></i> 分析完成
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>MOSS分析已完成，点击下面的链接查看报告：</p>
+                    <a href="{{ report_url }}" target="_blank" class="btn btn-success">
+                        <i class="bi bi-box-arrow-up-right"></i> 查看MOSS报告
+                    </a>
+                    <button class="btn btn-outline-secondary ms-2" onclick="copyToClipboard('{{ report_url }}')">
+                        <i class="bi bi-clipboard"></i> 复制链接
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- MOSS信息 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i> 关于MOSS
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>什么是MOSS？</h6>
+                            <p class="text-muted">
+                                MOSS (Measure of Software Similarity) 是斯坦福大学开发的代码相似度检测系统，
+                                广泛用于检测代码抄袭和相似性分析。
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>支持的语言</h6>
+                            <ul class="text-muted">
+                                <li>C/C++</li>
+                                <li>Java</li>
+                                <li>Python</li>
+                                <li>JavaScript</li>
+                                <li>MATLAB</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        const toast = document.createElement('div');
+        toast.className = 'toast align-items-center text-white bg-success border-0 position-fixed top-0 end-0 m-3';
+        toast.style.zIndex = '9999';
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    链接已复制到剪贴板
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        document.body.appendChild(toast);
+        
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+        
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, 3000);
+    }).catch(function() {
+        alert('复制失败，请手动复制');
+    });
+}
+</script>
+{% endblock %}
